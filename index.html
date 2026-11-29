@@ -660,14 +660,14 @@ html[dir=rtl] .col-h small{margin-left:0;margin-right:16px}
     </div>
     <div class="card panel" style="display:none">
       <div class="field"><label>n8n publish webhook URL for PHOTO posts (Production URL)</label>
-        <input id="urlInput" type="url" placeholder="https://unknown1212.app.n8n.cloud/webhook/publish-post"></div>
+        <input id="urlInput" type="url" placeholder="https://offered-merger-lucy-begun.trycloudflare.com/webhook/publish-post"></div>
       <p class="muted small" style="line-height:1.7">Copy it from your n8n Webhook node → <b>Production URL</b>. It must contain <b>/webhook/</b> (not <b>/webhook-test/</b>), the workflow must be <b>Active</b>, and the node method must be <b>POST</b>.</p>
       <div class="row"><button class="btn btn-primary" id="urlSave">Save URL</button></div>
       <p class="small" id="urlStatus" style="margin-top:12px"></p>
     </div>
     <div class="card panel" style="display:none">
       <div class="field"><label>n8n approve webhook URL for NEWS posts (Production URL)</label>
-        <input id="newsUrlInput" type="url" placeholder="https://unknown1212.app.n8n.cloud/webhook/approve-news"></div>
+        <input id="newsUrlInput" type="url" placeholder="https://offered-merger-lucy-begun.trycloudflare.com/webhook/approve-news"></div>
       <p class="muted small" style="line-height:1.7">This webhook must be <b>POST</b>, <b>Active</b>, and connected to your LinkedIn <b>Create a post</b> node. In that node, set Text to <b>{{ $json.body.caption }}</b>.</p>
       <div class="row"><button class="btn btn-primary" id="newsUrlSave">Save News URL</button></div>
       <p class="small" id="newsUrlStatus" style="margin-top:12px"></p>
@@ -705,14 +705,14 @@ html[dir=rtl] .col-h small{margin-left:0;margin-right:16px}
 
 <script>
 /* ============ 1. n8n WEBHOOKS ============ */
-const POST_LINKEDIN = "https://unknown1212.app.n8n.cloud/webhook/post-linkedin";
-const DEFAULT_PUBLISH = "https://unknown1212.app.n8n.cloud/webhook/publish-post";
-const DEFAULT_NEWS_PUBLISH = "https://unknown1212.app.n8n.cloud/webhook/approve-news";
+const POST_LINKEDIN = "https://offered-merger-lucy-begun.trycloudflare.com/webhook/post-linkedin";
+const DEFAULT_PUBLISH = "https://offered-merger-lucy-begun.trycloudflare.com/webhook/publish-post";
+const DEFAULT_NEWS_PUBLISH = "https://offered-merger-lucy-begun.trycloudflare.com/webhook/approve-news";
 const store = k => { try { return localStorage.getItem(k); } catch { return null; } };
 
 const API = {
-  getNews: "https://unknown1212.app.n8n.cloud/webhook/get-news",
-  processArticle: "https://unknown1212.app.n8n.cloud/webhook/process-article",
+  getNews: "https://offered-merger-lucy-begun.trycloudflare.com/webhook/get-news",
+  processArticle: "https://offered-merger-lucy-begun.trycloudflare.com/webhook/process-article",
   /* PHOTO posts go here */
   publishPost: store("np_publish_url") || DEFAULT_PUBLISH,
   /* NEWS posts go here (this is your new approve-news webhook) */
@@ -1571,7 +1571,7 @@ async function loadCloud(){
   if(localOnly.length)syncCloud();
 }
 /* ===== Connect LinkedIn (each user posts to their own profile) ===== */
-const LI_START="https://unknown1212.app.n8n.cloud/webhook/linkedin-start";
+const LI_START="https://offered-merger-lucy-begun.trycloudflare.com/webhook/linkedin-start";
 window.liConnected=false;
 function setLI(row){
   window.liConnected=!!row;
