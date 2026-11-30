@@ -124,6 +124,19 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.sidebar{width:70px;padding:18px 8px}.logo{justify-content:center;padding:0 0 22px}.logo h2,.nav-btn span:last-of-type,.nav-label,.sidebar-footer,.nav-btn b{display:none}.nav-btn{justify-content:center;font-size:19px}.main{margin-left:70px;width:calc(100% - 70px);padding:20px 14px}.news-grid,.post-list{grid-template-columns:1fr}.status-pill{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.aurora i{animation:none}}
+
+/* --- news thumbnails --- */
+.imgwrap.thumb{position:relative;aspect-ratio:16/9;width:100%;flex:0 0 auto;min-height:0;height:auto;overflow:hidden;background:#0f172a;isolation:isolate}
+.thumb .thumb-bg{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(22px) saturate(1.3);opacity:.6;transform:scale(1.15);z-index:-1}
+.thumb .news-image{position:relative;width:100%;height:100%;object-fit:contain;background:transparent;transform:none}
+.news:hover .thumb .news-image{transform:scale(1.04)}
+.thumb-fb{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:18px;background:radial-gradient(120% 90% at 0% 0%,#6366f1 0%,transparent 55%),radial-gradient(120% 90% at 100% 100%,#06b6d4 0%,transparent 55%),#111827;color:#fff}
+.thumb-fb b{font-size:17px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.thumb-tags{position:absolute;left:10px;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
+.thumb-tags span{font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(15,23,42,.72);color:#fff;backdrop-filter:blur(6px)}
+.thumb-tags .tag-hot{background:#ef4444}
+.thumb-tags .tag-age{margin-left:auto}
+body.minimal .imgwrap.thumb{background:#e8ebf2}
 </style>
 <style id="scifi">
 :root{--bg:#02040d;--panel:rgba(8,16,36,.66);--border:rgba(34,211,238,.24);--accent:#22d3ee;--accent2:#e879f9;--muted:#8fa6c4}
@@ -836,10 +849,17 @@ function getImage(a){
 function newsCard(a,i){
   const img=getImage(a);
   const url=g(a,"link","url","article_url");
+  let host="";try{host=url?new URL(url).hostname.replace(/^www\./,""):"";}catch{}
+  const src=g(a,"creator","dc:creator","source")||host||"AI News";
+  const mins=+a.age_minutes;const age=isFinite(mins)&&a.age_minutes!==undefined?(mins<60?mins+"m ago":mins<1440?Math.round(mins/60)+"h ago":Math.round(mins/1440)+"d ago"):"";
+  const title=g(a,"title","headline","name")||"Untitled article";
+  const fb=`<div class="thumb-fb"><b>${esc(title.slice(0,90))}</b></div>`;
+  const media=img?`<div class="thumb-bg" style="background-image:url('${esc(img).replace(/'/g,"%27")}')"></div><img class="news-image" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.previousElementSibling.remove();this.outerHTML=this.parentNode.dataset.fb">`:fb;
   return `<article class="card news" style="--i:${i}">
-    <div class="imgwrap">${img?`<img class="news-image" src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;news-image&quot;>No image</div>'">`:`<div class="news-image">No image</div>`}</div>
-    <div class="nc"><div class="src">${esc(g(a,"creator","dc:creator","source")||"AI News")}</div>
-    <h3>${esc(g(a,"title","headline","name")||"Untitled article")}</h3>
+    <div class="imgwrap thumb" data-fb="${esc(fb)}">${media}
+      <div class="thumb-tags">${a.breaking?'<span class="tag-hot">● Breaking</span>':''}<span class="tag-src">${esc(host||src)}</span>${age?`<span class="tag-age">${age}</span>`:""}</div></div>
+    <div class="nc"><div class="src">${esc(src)}</div>
+    <h3>${esc(title)}</h3>
     <p class="desc">${esc(g(a,"contentSnippet","description","content","summary")||"No description.").slice(0,260)}</p>
     <div class="row"><button class="btn btn-primary" data-gen="${i}">✨ Generate Caption</button>
     ${url?`<button class="btn btn-secondary" data-read="${i}">Read Article</button>`:""}</div></div></article>`;
