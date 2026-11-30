@@ -849,7 +849,9 @@ function renderNews(){
   $("#dashboardNews").innerHTML=news.length?news.slice(0,4).map(newsCard).join(""):'<div class="empty">No news yet. Refresh the feed.</div>';
   renderStats();
 }
+let newsLoading=false;
 async function loadNews(retry){
+  if(newsLoading)return;newsLoading=true;
   const btn=$("#refreshNewsBtn"),sk='<div class="skel"></div><div class="skel"></div>';
   $("#newsGrid").innerHTML=sk;$("#dashboardNews").innerHTML=sk;
   btn.disabled=true;btn.textContent="Loading...";
@@ -861,9 +863,9 @@ async function loadNews(retry){
     renderNews();if(!retry)toast("News loaded.","success");
   }catch(e){
     $("#newsGrid").innerHTML=$("#dashboardNews").innerHTML=`<div class="empty">${esc(e.message)}</div>`;
-    if(!retry){setTimeout(()=>loadNews(true),3000);return;}
+    if(!retry){setTimeout(()=>{newsLoading=false;loadNews(true);},3000);return;}
     toast("Could not load news: "+e.message,"error");
-  }finally{btn.disabled=false;btn.textContent="↻ Refresh News";}
+  }finally{newsLoading=false;btn.disabled=false;btn.textContent="↻ Refresh News";}
 }
 document.addEventListener("click",e=>{
   const gen=e.target.closest("[data-gen]"),rd=e.target.closest("[data-read]");
