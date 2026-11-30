@@ -858,7 +858,7 @@ async function loadNews(retry){
     const d=await r.json();
     news=Array.isArray(d)?d:(d.articles||d.data||d.items);
     if(!Array.isArray(news)){news=[];throw new Error("get-news did not return an array.");}
-    renderNews();toast("News loaded.","success");
+    renderNews();if(!retry)toast("News loaded.","success");
   }catch(e){
     $("#newsGrid").innerHTML=$("#dashboardNews").innerHTML=`<div class="empty">${esc(e.message)}</div>`;
     if(!retry){setTimeout(()=>loadNews(true),3000);return;}
@@ -1145,6 +1145,7 @@ setInterval(tick,15000);
 
 /* ============ 10. START ============ */
 load();renderAll();urlStatus();showPage("dashboard");loadNews();tick();
+setInterval(()=>{if(!document.hidden)loadNews(true);},5*60*1000);
 </script>
 <script>
 /* ===== Sci-fi layer: flying newspapers + multilingual ticker ===== */
