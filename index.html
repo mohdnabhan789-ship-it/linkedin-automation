@@ -902,10 +902,7 @@ async function generate(i){
   box.value="✨ AI is writing your caption...";box.classList.add("writing");
   openModal("captionModal");
   try{
-    const r=await fetch(API.processArticle,{
-      method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({article:selected,access_token:await getToken()})
-    });
+    const r=await authPost(API.processArticle,{article:selected});
     if(!r.ok)throw new Error("Caption webhook returned HTTP "+r.status);
     const d=await r.json();
     const cap=d.caption||d.ai_caption||d.output||d.text||"";
@@ -1132,18 +1129,13 @@ async function publish(p){
   if(p.isPublishing)return;
   p.isPublishing=true;
   try{
-    const r=await fetch(target,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        access_token:await getToken(),
+    const r=await authPost(target,{
         user_email:window.AUTH_USER.email,
         type:p.type,
         title:p.title||"",
         caption:p.caption,
         article:p.article||null,
         image:p.image||null
-      })
     });
     if(r.status===409)throw new Error("Your LinkedIn connection expired. Reconnect it in Settings.");
     if(!r.ok)throw new Error("HTTP "+r.status);
@@ -1625,7 +1617,7 @@ async function connectLinkedIn(){
     if(location.protocol==="file:"||location.origin==="null")throw new Error("Open the site from your Netlify link (https://...netlify.app), not from a file or preview.");
     const tok=await getToken();
     if(!tok)throw new Error("Your login expired. Log out, sign in again, then press Connect LinkedIn.");
-    const r=await fetch(LI_START,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({access_token:tok})});
+    const r=await authPost(LI_START,{});
     if(r.status===401)throw new Error("Your login expired. Log out, sign in again, then press Connect LinkedIn.");
     if(!r.ok)throw new Error("HTTP "+r.status);
     const d=await r.json();
@@ -1704,6 +1696,15 @@ window.addEventListener("langchange",()=>{
   if(window.isAdminUser&&document.getElementById("page-admin").classList.contains("active"))loadAdmin();
 });
 
+/* POST to an n8n webhook with the login token; on 401 refresh the session once and retry */
+async function authPost(url,data){
+  const send=tok=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,access_token:tok})});
+  let r=await send(await getToken());
+  if(r.status!==401||!sb)return r;
+  try{const x=await sb.auth.refreshSession();if(x&&x.data&&x.data.session){window.AUTH_TOKEN=x.data.session.access_token;r=await send(window.AUTH_TOKEN);if(r.status!==401)return r;}}catch{}
+  try{await sb.auth.signOut({scope:"local"});}catch{}
+  throw new Error("Your login session ended (you may have logged out in another tab). Please sign in again.");
+}
 async function getToken(){
   try{if(sb){const {data}=await sb.auth.getSession();if(data&&data.session&&data.session.access_token){window.AUTH_TOKEN=data.session.access_token;return window.AUTH_TOKEN;}
     const r=await sb.auth.refreshSession();if(r&&r.data&&r.data.session){window.AUTH_TOKEN=r.data.session.access_token;return window.AUTH_TOKEN;}}}catch{}
@@ -1831,7 +1832,7 @@ async function getToken(){
   $a("liStepConnect").onclick=()=>connectLinkedIn();
   $a("liStepSkip").onclick=()=>{try{if(window.AUTH_USER)localStorage.setItem("np_li_skip_"+window.AUTH_USER.id,"1");}catch{}document.querySelector("#auth .auth-card").classList.remove("li-step");hideAuth();};
   $a("logoutBtn").onclick=async()=>{
-    if(sb&&window.AUTH_USER&&!window.AUTH_USER.guest)await sb.auth.signOut();else leaveApp();
+    if(sb&&window.AUTH_USER&&!window.AUTH_USER.guest)await sb.auth.signOut({scope:"local"});else leaveApp();
   };
 })();
 </script>
