@@ -530,6 +530,20 @@ html[dir=rtl] .auth-art li::before{margin-right:0;margin-left:10px}
 html[dir=rtl] .a-pw button{right:auto;left:6px}
 html[dir=rtl] .a-pw input{padding-right:14px;padding-left:44px}
 html[dir=rtl] .col-h small{margin-left:0;margin-right:16px}
+/* article popup + profile */
+.rd-img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:16px;display:block}
+.rd-body p{line-height:1.75;margin:0 0 12px;font-size:15px}
+.rd-body h4{margin:16px 0 8px;font-size:14px}.rd-body ul{margin:0 0 14px;padding-inline-start:20px;line-height:1.7;font-size:14px}
+.pf-top{display:flex;gap:16px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.pf-pic{width:76px;height:76px;border-radius:50%;background:#0f172a center/cover;color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700;flex:none}
+.pf-llm{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.field .pf-opt{display:block;border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;margin:0}
+.pf-opt b,.pf-opt small{display:block}.pf-opt small{opacity:.7;margin-top:3px;font-size:12px}
+.field .pf-opt input{width:auto;margin:0 0 6px;box-shadow:none}
+.pf-opt:has(input:checked){border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.pf-opt.off{opacity:.55;cursor:not-allowed}
+.avatar.pic{background-size:cover!important;background-position:center!important;color:transparent!important}
+#profileModal,#readerModal{z-index:510}
+@media(max-width:768px){html,body{overflow-x:clip;max-width:100vw}.overlay{right:auto;left:0;width:100vw;padding:12px}.modal{padding:18px;margin:3vh auto}.topbar,.top-actions{flex-wrap:wrap}.top-actions .search{flex:1 1 150px;min-width:0}.search input,.search:focus-within input{width:100%;min-width:0}}
 </style>
 </head>
 <body class="minimal">
@@ -558,7 +572,7 @@ html[dir=rtl] .col-h small{margin-left:0;margin-right:16px}
     <div class="a-or"><span>or</span></div>
     <button class="a-ghost" id="aGuest" type="button">Continue as guest (demo)</button>
     <p class="a-note" id="aNote"></p>
-    <p class="a-note" style="opacity:.55;font-size:11px;margin-top:6px">Site version: 2026-12-10 · security code</p>
+    <p class="a-note" style="opacity:.55;font-size:11px;margin-top:6px">Site version: 2026-12-28 · profile + article popup</p>
     <div id="liStep">
       <div class="a-logo">in</div>
       <h2>Connect your LinkedIn</h2>
@@ -678,6 +692,11 @@ html[dir=rtl] .col-h small{margin-left:0;margin-right:16px}
     <div class="card panel"><div class="sh"><h2>Recent activity</h2></div><div class="tbl-wrap"><table class="tbl" id="adminActs"></table></div></div>
   </section>
   <section class="page" id="page-settings">
+    <div class="card panel" id="pfCard">
+      <div class="field"><label>Your profile</label></div>
+      <p class="muted small" style="line-height:1.7">Your picture, phone number and AI choice for captions.</p>
+      <div class="row"><button class="btn btn-primary" id="pfOpen" type="button">Edit profile</button></div>
+    </div>
     <div class="card panel" id="liCard">
       <div class="field"><label>Your LinkedIn account</label></div>
       <p class="small" id="liStatus" style="margin-bottom:10px">Checking…</p>
@@ -702,6 +721,33 @@ html[dir=rtl] .col-h small{margin-left:0;margin-right:16px}
   </section>
 </main>
 </div>
+
+<div class="overlay" id="readerModal" role="dialog" aria-modal="true" aria-labelledby="rdTitle"><div class="modal">
+  <div class="sh"><div><h2 id="rdTitle"></h2><p class="muted small" id="rdSource"></p></div>
+    <button class="btn btn-secondary" type="button" id="rdClose" aria-label="Close">✕</button></div>
+  <img class="rd-img" id="rdImg" alt="" referrerpolicy="no-referrer" hidden>
+  <div class="rd-body" id="rdBody" aria-live="polite"></div>
+  <div class="row"><button class="btn btn-primary" type="button" id="rdGen">✨ Generate Caption</button>
+    <a class="btn btn-secondary" id="rdLink" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Open original article</a></div>
+</div></div>
+
+<div class="overlay" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="pfTitle"><div class="modal">
+  <div class="sh"><div><h2 id="pfTitle">Your profile</h2><p class="muted small">Only you can see these details.</p></div>
+    <button class="btn btn-secondary" type="button" id="pfClose" aria-label="Close">✕</button></div>
+  <form id="pfForm" novalidate>
+    <div class="pf-top"><div class="pf-pic" id="pfPic"></div><div class="row">
+      <button class="btn btn-secondary" type="button" id="pfPick">Choose picture</button>
+      <button class="btn btn-secondary" type="button" id="pfRemove">Remove picture</button></div>
+      <input type="file" id="pfFile" accept="image/jpeg,image/png,image/webp" hidden></div>
+    <div class="field"><label for="pfName">Name</label><input id="pfName" maxlength="80" autocomplete="name"></div>
+    <div class="field"><label for="pfEmail">Email address</label><input id="pfEmail" type="email" readonly></div>
+    <div class="field"><label for="pfPhone">Phone number</label><input id="pfPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+91 98765 43210" dir="ltr"></div>
+    <div class="field"><label>AI for your captions</label><div class="pf-llm" id="pfLlm"></div></div>
+    <p class="small" id="pfMsg" role="status" style="min-height:18px;margin-bottom:10px"></p>
+    <div class="row"><button class="btn btn-primary" type="submit" id="pfSave">Save profile</button>
+      <button class="btn btn-secondary" type="button" id="pfLater">Not now</button></div>
+  </form>
+</div></div>
 
 <div class="overlay" id="captionModal"><div class="modal">
   <div class="sh"><div><h2>AI LinkedIn Caption</h2><p class="muted small" id="modalTitle"></p></div>
@@ -740,6 +786,7 @@ const store = k => { try { return localStorage.getItem(k); } catch { return null
 const API = {
   getNews: "https://nabhan12345.app.n8n.cloud/webhook/get-news",
   processArticle: "https://nabhan12345.app.n8n.cloud/webhook/process-article",
+  readArticle: "https://nabhan12345.app.n8n.cloud/webhook/read-article",
   /* PHOTO posts go here */
   publishPost: store("np_publish_url") || DEFAULT_PUBLISH,
   /* NEWS posts go here (this is your new approve-news webhook) */
@@ -880,7 +927,7 @@ function newsCard(a,i){
 }
 function renderNews(){
   $("#newsGrid").innerHTML=news.length?news.map(newsCard).join(""):'<div class="empty">No tech news could be loaded right now. Press refresh in a moment.</div>';
-  $("#dashboardNews").innerHTML=news.length?news.slice(0,4).map(newsCard).join(""):'<div class="empty">No news yet. Refresh the feed.</div>';
+  $("#dashboardNews").innerHTML=news.length?news.slice(0,5).map(newsCard).join(""):'<div class="empty">No news yet. Refresh the feed.</div>';
   renderStats();
 }
 let newsLoading=false;
@@ -904,8 +951,49 @@ async function loadNews(retry){
 document.addEventListener("click",e=>{
   const gen=e.target.closest("[data-gen]"),rd=e.target.closest("[data-read]");
   if(gen)generate(+gen.dataset.gen);
-  if(rd){const u=g(news[+rd.dataset.read],"link","url","article_url");if(u)open(u,"_blank","noopener,noreferrer");}
+  if(rd)readArticle(+rd.dataset.read);
 });
+
+/* ============ 5b. ARTICLE POPUP ============ */
+let readerFor=null;const readerCache=new Map();
+function readerShow(d,a){
+  const img=$("#rdImg"),own=getImage(a),pic=d&&d.image||(/googleusercontent/.test(own)?"":own);
+  img.hidden=!pic;if(pic)img.src=pic;else img.removeAttribute("src");
+  if(d&&/^https?:/i.test(d.url||""))$("#rdLink").href=d.url;
+  if(d&&d.source)$("#rdSource").textContent=d.source;
+  $("#rdBody").innerHTML=d&&d.ok
+    ?d.summary.map(p=>`<p>${esc(p)}</p>`).join("")+(d.points.length?`<h4>Key points</h4><ul>${d.points.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>`:"")+'<p class="muted small">AI summary. Open the original article for the full story.</p>'
+    :'<p>This article could not be loaded here right now. Try again in a minute, or open the original below.</p>';
+}
+async function readArticle(i){
+  const a=news[i];if(!a)return;
+  const link=g(a,"link","url","article_url"),lang=window.I18?I18.lang():"en",key=lang+link;
+  readerFor=key;
+  $("#rdTitle").textContent=g(a,"title","headline","name")||"Untitled article";
+  $("#rdSource").textContent="";$("#rdImg").hidden=true;
+  $("#rdLink").href=/^https?:/i.test(link)?link:"#";
+  $("#rdGen").onclick=()=>{closeModal("readerModal");generate(i);};
+  openModal("readerModal");$("#readerModal").scrollTop=0;$("#rdClose").focus();
+  if(readerCache.has(key))return readerShow(readerCache.get(key),a);
+  if(!window.AUTH_USER||window.AUTH_USER.guest){
+    $("#rdBody").innerHTML='<p>Sign in with your account to read articles here.</p>';return;
+  }
+  $("#rdBody").innerHTML='<p>Opening the article…</p><div class="skel" style="height:120px"></div>';
+  try{
+    const r=await authPost(API.readArticle,{link,title:g(a,"title","headline","name"),lang});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const d=await r.json();d.summary=Array.isArray(d.summary)?d.summary:[];d.points=Array.isArray(d.points)?d.points:[];
+    if(d.ok)readerCache.set(key,d);
+    if(readerFor===key)readerShow(d,a);
+  }catch(e){
+    if(readerFor===key)$("#rdBody").innerHTML=`<p>Could not open the article: ${esc(e.message)}</p>`;
+  }
+}
+const readerClose=()=>{readerFor=null;closeModal("readerModal");};
+$("#rdClose").onclick=readerClose;
+$("#rdImg").onerror=e=>{e.target.hidden=true;};
+$("#readerModal").addEventListener("click",e=>{if(e.target.id==="readerModal")readerClose();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#readerModal").classList.contains("show"))readerClose();else if($("#profileModal").classList.contains("show"))closeModal("profileModal");}});
 
 /* ============ 6. GENERATE CAPTION ============ */
 async function generate(i){
@@ -1416,7 +1504,11 @@ window.I18=(function(){
     "Pick an article and generate a LinkedIn caption.":"اختر مقالًا وأنشئ منشور لينكدإن.",
     "↻ Refresh News":"↻ تحديث الأخبار","Loading...":"جارٍ التحميل...","Loading…":"جارٍ التحميل…",
     "AI News":"أخبار الذكاء الاصطناعي","Untitled article":"مقال بلا عنوان","No description.":"لا يوجد وصف.",
-    "✨ Generate Caption":"✨ إنشاء منشور","Read Article":"قراءة المقال","No image":"لا توجد صورة",
+    "✨ Generate Caption":"✨ إنشاء منشور","Read Article":"قراءة المقال",
+    "Open original article":"فتح المقال الأصلي","Key points":"أهم النقاط","Opening the article…":"جارٍ فتح المقال…","AI summary. Open the original article for the full story.":"ملخص بالذكاء الاصطناعي. افتح المقال الأصلي لقراءة القصة كاملة.",
+    "Sign in with your account to read articles here.":"سجّل الدخول بحسابك لقراءة المقالات هنا.","This article could not be loaded here right now. Try again in a minute, or open the original below.":"تعذّر تحميل المقال هنا الآن. حاول بعد دقيقة، أو افتح المقال الأصلي أدناه.",
+    "Your profile":"ملفك الشخصي","Edit profile":"تعديل الملف الشخصي","Your picture, phone number and AI choice for captions.":"صورتك ورقم هاتفك ونموذج الذكاء الاصطناعي للمنشورات.","Only you can see these details.":"أنت فقط من يرى هذه البيانات.",
+    "Choose picture":"اختيار صورة","Remove picture":"إزالة الصورة","Email address":"البريد الإلكتروني","Phone number":"رقم الهاتف","AI for your captions":"الذكاء الاصطناعي لمنشوراتك","Save profile":"حفظ الملف الشخصي","Not now":"ليس الآن","Ready to use":"جاهز للاستخدام","Not connected yet":"غير متصل بعد","Profile saved.":"تم حفظ الملف الشخصي.","No image":"لا توجد صورة",
     "No articles returned by n8n.":"لم تصل أي مقالات.","No tech news could be loaded right now. Press refresh in a moment.":"تعذّر تحميل أخبار التقنية الآن. اضغط تحديث بعد قليل.","Connect your LinkedIn":"اربط حسابك في لينكدإن","One last step. Your posts will go to your own LinkedIn profile.":"خطوة أخيرة. ستُنشر منشوراتك على ملفك الشخصي في لينكدإن.","Skip for now":"تخطَّ الآن","Google sign-in is not turned on yet. In Supabase open Authentication > Providers > Google and switch it on.":"تسجيل الدخول عبر Google غير مفعّل بعد. في Supabase افتح Authentication > Providers > Google وفعّله.","No news yet. Refresh the feed.":"لا توجد أخبار بعد. حدّث الخلاصة.",
     "Every post, moving from draft to published.":"كل المنشورات، من المسودة حتى النشر.",
     "Draft":"مسودة","Approved":"تمت الموافقة","Waiting for review":"بانتظار المراجعة","Ready to go live":"جاهز للنشر",
@@ -1714,6 +1806,83 @@ window.addEventListener("langchange",()=>{
   if(window.isAdminUser&&document.getElementById("page-admin").classList.contains("active"))loadAdmin();
 });
 
+/* ===== User profile: Supabase table "user_profiles" (each user can only see their own row) ===== */
+/* Set on:true only after that AI is connected in n8n */
+const AI_MODELS=[{id:"groq",name:"Groq",on:true},{id:"claude",name:"Claude",on:false},{id:"chatgpt",name:"ChatGPT",on:false},{id:"gemini",name:"Gemini",on:false}];
+let profile=null,profileReady=null,pfAvatar="";
+const el=id=>document.getElementById(id);
+function paintAvatar(){
+  const u=window.AUTH_USER,pic=u&&!u.guest&&profile&&profile.avatar||"";
+  document.querySelectorAll(".avatar").forEach(a=>{a.classList.toggle("pic",!!pic);a.style.backgroundImage=pic?'url("'+pic+'")':"";});
+  if(u&&!u.guest&&profile&&profile.full_name){const b=document.querySelector(".usercard b");if(b)b.textContent=profile.full_name;}
+}
+const okPic=v=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v||"")?v:"";
+function loadProfile(){
+  profile=null;paintAvatar();
+  const u=window.AUTH_USER;
+  profileReady=(async()=>{
+    if(!sb||!u||u.guest)return "none";
+    const {data,error}=await sb.from("user_profiles").select("full_name,phone,avatar,ai_model").eq("user_id",u.id).maybeSingle();
+    if(window.AUTH_USER!==u)return "none";
+    if(error){console.warn("Profile",error);return "error";}
+    if(!data)return "new";
+    profile={...data,avatar:okPic(data.avatar)};paintAvatar();return "ok";
+  })().catch(()=>"error");
+  return profileReady;
+}
+/* First sign-in: invite the user to fill in the profile once */
+async function profilePrompt(){
+  const u=window.AUTH_USER;if(!u||u.guest||!profileReady)return;
+  let later=false;try{later=localStorage.getItem("np_pf_later_"+u.id)==="1";}catch{}
+  if(!later&&await profileReady==="new"&&window.AUTH_USER===u)openProfile();
+}
+function pfPaintPic(){const p=el("pfPic");p.style.backgroundImage=pfAvatar?'url("'+pfAvatar+'")':"";p.textContent=pfAvatar?"":(el("pfName").value||"?")[0].toUpperCase();el("pfRemove").hidden=!pfAvatar;}
+function pfNote(t,bad){const m=el("pfMsg");m.textContent=t;m.style.color=bad?"#ef4444":"";}
+function openProfile(){
+  const u=window.AUTH_USER;
+  if(!u||u.guest){toast("Sign in with an account first to create a profile.","error");return;}
+  const p=profile||{};pfAvatar=p.avatar||"";
+  el("pfName").value=p.full_name||u.name||"";el("pfEmail").value=u.email;el("pfPhone").value=p.phone||"";
+  const cur=(AI_MODELS.find(m=>m.id===p.ai_model&&m.on)||AI_MODELS[0]).id;
+  el("pfLlm").innerHTML=AI_MODELS.map(m=>`<label class="pf-opt${m.on?"":" off"}"><input type="radio" name="pfAi" value="${m.id}" ${m.id===cur?"checked":""} ${m.on?"":"disabled"}><b>${m.name}</b><small>${m.on?"Ready to use":"Not connected yet"}</small></label>`).join("");
+  pfNote("");pfPaintPic();openModal("profileModal");el("profileModal").scrollTop=0;
+}
+async function pfReadPic(file){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error("Choose a JPG, PNG or WebP picture.");
+  if(file.size>15e6)throw new Error("That picture is too large. Choose one under 15 MB.");
+  const url=URL.createObjectURL(file);
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    const s=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement("canvas");c.width=c.height=256;
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,256,256);
+    x.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,256,256);
+    return c.toDataURL("image/jpeg",.85);
+  }catch{throw new Error("That picture could not be opened.");}
+  finally{URL.revokeObjectURL(url);}
+}
+el("pfOpen").onclick=openProfile;
+document.querySelector(".usercard").style.cursor="pointer";document.querySelector(".usercard").addEventListener("click",openProfile);
+el("pfClose").onclick=()=>closeModal("profileModal");
+el("pfLater").onclick=()=>{try{localStorage.setItem("np_pf_later_"+window.AUTH_USER.id,"1");}catch{}closeModal("profileModal");};
+el("pfPick").onclick=()=>el("pfFile").click();
+el("pfRemove").onclick=()=>{pfAvatar="";pfPaintPic();};
+el("pfFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{pfAvatar=await pfReadPic(f);pfNote("");pfPaintPic();}catch(x){pfNote(x.message,true);}};
+el("pfForm").onsubmit=async e=>{
+  e.preventDefault();const u=window.AUTH_USER;if(!u||u.guest)return;
+  const phone=el("pfPhone").value.trim(),name=el("pfName").value.trim();
+  if(!name)return pfNote("Enter your name.",true);
+  if(phone&&(!/^\+?[0-9 ()-]+$/.test(phone)||phone.replace(/\D/g,"").length<7||phone.replace(/\D/g,"").length>15))return pfNote("Enter a valid phone number, for example +91 98765 43210.",true);
+  const row={full_name:name,phone:phone||null,avatar:pfAvatar||null,ai_model:(document.querySelector('input[name="pfAi"]:checked')||{}).value||"groq"};
+  const b=el("pfSave");b.disabled=true;pfNote("Saving…");
+  try{
+    const {error}=await sb.from("user_profiles").upsert({user_id:u.id,...row,updated_at:new Date().toISOString()});
+    if(error)throw error;
+    if(window.AUTH_USER!==u)return;
+    profile={...row,avatar:pfAvatar};paintAvatar();closeModal("profileModal");toast("Profile saved.","success");
+  }catch(x){pfNote(/user_profiles/.test(x.message||"")&&/find|exist/.test(x.message)?"Profiles are not set up yet. Run profile-setup.sql in Supabase first.":"Could not save: "+(x.message||x),true);}
+  finally{b.disabled=false;}
+};
+
 /* POST to an n8n webhook with the login token; on 401 refresh the session once and retry */
 async function authPost(url,data){
   const send=tok=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,access_token:tok})});
@@ -1755,7 +1924,7 @@ async function getToken(){
     $a("logoutBtn").title=u.guest?"Sign in":"Log out";
   }
   const safe=f=>{try{const r=f();if(r&&r.catch)r.catch(()=>{});}catch(e){console.warn(e);}};
-  function hideAuth(){box.classList.remove("checking");box.classList.add("hide");$a("aPass").value="";msg("");}
+  function hideAuth(){box.classList.remove("checking");box.classList.add("hide");$a("aPass").value="";msg("");safe(profilePrompt);}
   async function finishLogin(u){
     if(u.guest){hideAuth();return;}
     await refreshLinkedIn();
@@ -1773,13 +1942,13 @@ async function getToken(){
       if(!u.guest&&localStorage.getItem(KEY)===null&&localStorage.getItem("neuralpost_posts_v2")!==null)
         localStorage.setItem(KEY,localStorage.getItem("neuralpost_posts_v2"));
     }catch{}
-    safe(load);safe(renderAll);safe(()=>showUser(u));safe(loadCloud);safe(handleLiReturn);safe(checkAdmin);safe(logLogin);
+    safe(load);safe(renderAll);safe(()=>showUser(u));safe(loadProfile);safe(loadCloud);safe(handleLiReturn);safe(checkAdmin);safe(logLogin);
     safe(()=>finishLogin(u));
     if(typeof loadNews==="function"&&!news.length)safe(loadNews);
     if(window.Snd)Snd.success();
   }
   function leaveApp(){
-    window.AUTH_USER=null;posts=[];synced.clear();renderAll();setLI(null);setAdmin(false);
+    window.AUTH_USER=null;profile=null;paintAvatar();closeModal("profileModal");readerCache.clear();posts=[];synced.clear();renderAll();setLI(null);setAdmin(false);
     try{sessionStorage.removeItem("np_logged");localStorage.removeItem("np_guest");}catch{}
     document.querySelector("#auth .auth-card").classList.remove("li-step","code-step");codeFor=null;
     box.classList.remove("hide","checking");setMode("in");$a("aPass").value="";
