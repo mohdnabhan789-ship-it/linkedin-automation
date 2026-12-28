@@ -543,6 +543,15 @@ html[dir=rtl] .col-h small{margin-left:0;margin-right:16px}
 .pf-opt:has(input:checked){border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.pf-opt.off{opacity:.55;cursor:not-allowed}
 .avatar.pic{background-size:cover!important;background-position:center!important;color:transparent!important}
 #profileModal,#readerModal{z-index:510}
+/* profile fields inside Create account */
+.up-only[hidden]{display:none!important}
+.auth-card .pf-top{margin-bottom:16px;gap:14px;flex-wrap:nowrap}.auth-card .pf-pic{width:64px;height:64px;font-size:24px}
+.a-pic{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.a-pic .a-ghost{width:auto;padding:9px 14px;font-size:13px}
+.a-lab{font-size:12.5px;font-weight:600;color:#374151;margin-bottom:7px}body.dark .a-lab{color:#cbd5e1}
+#aLlm{grid-template-columns:1fr 1fr;margin-bottom:16px}
+#aLlm .pf-opt{display:block;border:1px solid #dfe3ec;border-radius:12px;padding:10px 12px;cursor:pointer;font-size:13px}
+#aLlm .pf-opt.off{cursor:not-allowed}#aLlm .pf-opt:has(input:checked){border-color:#3b82f6}#aLlm .pf-opt input{margin:0 0 4px}
+body.dark #aLlm .pf-opt{border-color:#232733}
 @media(max-width:768px){html,body{overflow-x:clip;max-width:100vw}.overlay{right:auto;left:0;width:100vw;padding:12px}.modal{padding:18px;margin:3vh auto}.topbar,.top-actions{flex-wrap:wrap}.top-actions .search{flex:1 1 150px;min-width:0}.search input,.search:focus-within input{width:100%;min-width:0}}
 </style>
 </head>
@@ -561,9 +570,15 @@ html[dir=rtl] .col-h small{margin-left:0;margin-right:16px}
     <p class="a-sub" id="aSub">Sign in to your LinkedIn Automation workspace.</p>
     <div class="a-tabs"><button type="button" id="tabIn" class="on">Sign in</button><button type="button" id="tabUp">Create account</button></div>
     <form id="authForm" novalidate>
+      <div class="pf-top up-only" hidden><div class="pf-pic" id="aPic">?</div><div class="a-pic">
+        <button class="a-ghost" type="button" id="aPick">Add profile picture</button>
+        <button class="a-link" type="button" id="aPicRemove" hidden>Remove picture</button></div>
+        <input type="file" id="aFile" accept="image/jpeg,image/png,image/webp" hidden></div>
       <div class="a-field" id="nameWrap" hidden><label>Name</label><input id="aName" autocomplete="name" placeholder="Your name"></div>
       <div class="a-field"><label>Email</label><input id="aEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
       <div class="a-field"><label>Password</label><div class="a-pw"><input id="aPass" type="password" autocomplete="current-password" placeholder="At least 6 characters"><button type="button" id="aEye" title="Show password">👁</button></div></div>
+      <div class="a-field up-only" hidden><label for="aPhone">Phone number (optional)</label><input id="aPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+91 98765 43210" dir="ltr"></div>
+      <div class="up-only" hidden><div class="a-lab">AI for your captions</div><div class="pf-llm" id="aLlm"></div></div>
       <div class="a-row"><button type="button" class="a-link" id="aForgot">Forgot password?</button></div>
       <p class="a-msg" id="aMsg"></p>
       <button class="a-btn" id="aSubmit" type="submit">Sign in</button>
@@ -572,7 +587,7 @@ html[dir=rtl] .col-h small{margin-left:0;margin-right:16px}
     <div class="a-or"><span>or</span></div>
     <button class="a-ghost" id="aGuest" type="button">Continue as guest (demo)</button>
     <p class="a-note" id="aNote"></p>
-    <p class="a-note" style="opacity:.55;font-size:11px;margin-top:6px">Site version: 2026-12-28 · profile + article popup</p>
+    <p class="a-note" style="opacity:.55;font-size:11px;margin-top:6px">Site version: 2026-12-28 B · profile in sign-up</p>
     <div id="liStep">
       <div class="a-logo">in</div>
       <h2>Connect your LinkedIn</h2>
@@ -1508,7 +1523,7 @@ window.I18=(function(){
     "Open original article":"فتح المقال الأصلي","Key points":"أهم النقاط","Opening the article…":"جارٍ فتح المقال…","AI summary. Open the original article for the full story.":"ملخص بالذكاء الاصطناعي. افتح المقال الأصلي لقراءة القصة كاملة.",
     "Sign in with your account to read articles here.":"سجّل الدخول بحسابك لقراءة المقالات هنا.","This article could not be loaded here right now. Try again in a minute, or open the original below.":"تعذّر تحميل المقال هنا الآن. حاول بعد دقيقة، أو افتح المقال الأصلي أدناه.",
     "Your profile":"ملفك الشخصي","Edit profile":"تعديل الملف الشخصي","Your picture, phone number and AI choice for captions.":"صورتك ورقم هاتفك ونموذج الذكاء الاصطناعي للمنشورات.","Only you can see these details.":"أنت فقط من يرى هذه البيانات.",
-    "Choose picture":"اختيار صورة","Remove picture":"إزالة الصورة","Email address":"البريد الإلكتروني","Phone number":"رقم الهاتف","AI for your captions":"الذكاء الاصطناعي لمنشوراتك","Save profile":"حفظ الملف الشخصي","Not now":"ليس الآن","Ready to use":"جاهز للاستخدام","Not connected yet":"غير متصل بعد","Profile saved.":"تم حفظ الملف الشخصي.","No image":"لا توجد صورة",
+    "Choose picture":"اختيار صورة","Remove picture":"إزالة الصورة","Email address":"البريد الإلكتروني","Phone number":"رقم الهاتف","AI for your captions":"الذكاء الاصطناعي لمنشوراتك","Save profile":"حفظ الملف الشخصي","Not now":"ليس الآن","Add profile picture":"إضافة صورة شخصية","Phone number (optional)":"رقم الهاتف (اختياري)","Enter your name.":"أدخل اسمك.","Enter a valid phone number, for example +91 98765 43210.":"أدخل رقم هاتف صحيحًا، مثل ‎+91 98765 43210.","Ready to use":"جاهز للاستخدام","Not connected yet":"غير متصل بعد","Profile saved.":"تم حفظ الملف الشخصي.","No image":"لا توجد صورة",
     "No articles returned by n8n.":"لم تصل أي مقالات.","No tech news could be loaded right now. Press refresh in a moment.":"تعذّر تحميل أخبار التقنية الآن. اضغط تحديث بعد قليل.","Connect your LinkedIn":"اربط حسابك في لينكدإن","One last step. Your posts will go to your own LinkedIn profile.":"خطوة أخيرة. ستُنشر منشوراتك على ملفك الشخصي في لينكدإن.","Skip for now":"تخطَّ الآن","Google sign-in is not turned on yet. In Supabase open Authentication > Providers > Google and switch it on.":"تسجيل الدخول عبر Google غير مفعّل بعد. في Supabase افتح Authentication > Providers > Google وفعّله.","No news yet. Refresh the feed.":"لا توجد أخبار بعد. حدّث الخلاصة.",
     "Every post, moving from draft to published.":"كل المنشورات، من المسودة حتى النشر.",
     "Draft":"مسودة","Approved":"تمت الموافقة","Waiting for review":"بانتظار المراجعة","Ready to go live":"جاهز للنشر",
@@ -1810,6 +1825,20 @@ window.addEventListener("langchange",()=>{
 /* Set on:true only after that AI is connected in n8n */
 const AI_MODELS=[{id:"groq",name:"Groq",on:true},{id:"claude",name:"Claude",on:false},{id:"chatgpt",name:"ChatGPT",on:false},{id:"gemini",name:"Gemini",on:false}];
 let profile=null,profileReady=null,pfAvatar="";
+const llmOptions=(name,cur)=>AI_MODELS.map(m=>`<label class="pf-opt${m.on?"":" off"}"><input type="radio" name="${name}" value="${m.id}" ${m.id===cur?"checked":""} ${m.on?"":"disabled"}><b>${m.name}</b><small>${m.on?"Ready to use":"Not connected yet"}</small></label>`).join("");
+const badPhone=p=>!!p&&(!/^\+?[0-9 ()-]+$/.test(p)||p.replace(/\D/g,"").length<7||p.replace(/\D/g,"").length>15);
+const PHONE_MSG="Enter a valid phone number, for example +91 98765 43210.";
+/* The picture chosen on Create account waits in this browser until the first sign-in.
+   The phone number and AI choice are kept with the account itself. */
+const PIC_KEY="np_signup_pic";
+function keepSignupPic(email,pic){try{if(pic)localStorage.setItem(PIC_KEY,JSON.stringify({email:email.toLowerCase(),pic}));else localStorage.removeItem(PIC_KEY);}catch{}}
+function signupPic(email){try{const p=JSON.parse(localStorage.getItem(PIC_KEY));return p&&p.email===String(email).toLowerCase()?okPic(p.pic):"";}catch{return "";}}
+/* Profile filled in on Create account, or null for accounts made another way */
+function signupProfile(u){
+  const m=u.meta||{};if(!m.ai_model)return null;
+  const phone=String(m.phone||"");
+  return {full_name:String(u.name||"").slice(0,80),phone:phone&&!badPhone(phone)?phone.slice(0,25):null,avatar:signupPic(u.email)||null,ai_model:AI_MODELS.some(x=>x.id===m.ai_model&&x.on)?m.ai_model:"groq"};
+}
 const el=id=>document.getElementById(id);
 function paintAvatar(){
   const u=window.AUTH_USER,pic=u&&!u.guest&&profile&&profile.avatar||"";
@@ -1824,6 +1853,14 @@ function loadProfile(){
     if(!sb||!u||u.guest)return "none";
     const {data,error}=await sb.from("user_profiles").select("full_name,phone,avatar,ai_model").eq("user_id",u.id).maybeSingle();
     if(window.AUTH_USER!==u)return "none";
+    const first=data?null:signupProfile(u);
+    if(first){ // first sign-in after Create account: save what was filled in there
+      const r=error?{error}:await sb.from("user_profiles").upsert({user_id:u.id,...first,updated_at:new Date().toISOString()});
+      if(window.AUTH_USER!==u)return "none";
+      profile={...first,avatar:first.avatar||""};paintAvatar();
+      if(r.error){console.warn("Profile",r.error);return "error";}
+      keepSignupPic("","");return "ok";
+    }
     if(error){console.warn("Profile",error);return "error";}
     if(!data)return "new";
     profile={...data,avatar:okPic(data.avatar)};paintAvatar();return "ok";
@@ -1844,7 +1881,7 @@ function openProfile(){
   const p=profile||{};pfAvatar=p.avatar||"";
   el("pfName").value=p.full_name||u.name||"";el("pfEmail").value=u.email;el("pfPhone").value=p.phone||"";
   const cur=(AI_MODELS.find(m=>m.id===p.ai_model&&m.on)||AI_MODELS[0]).id;
-  el("pfLlm").innerHTML=AI_MODELS.map(m=>`<label class="pf-opt${m.on?"":" off"}"><input type="radio" name="pfAi" value="${m.id}" ${m.id===cur?"checked":""} ${m.on?"":"disabled"}><b>${m.name}</b><small>${m.on?"Ready to use":"Not connected yet"}</small></label>`).join("");
+  el("pfLlm").innerHTML=llmOptions("pfAi",cur);
   pfNote("");pfPaintPic();openModal("profileModal");el("profileModal").scrollTop=0;
 }
 async function pfReadPic(file){
@@ -1871,7 +1908,7 @@ el("pfForm").onsubmit=async e=>{
   e.preventDefault();const u=window.AUTH_USER;if(!u||u.guest)return;
   const phone=el("pfPhone").value.trim(),name=el("pfName").value.trim();
   if(!name)return pfNote("Enter your name.",true);
-  if(phone&&(!/^\+?[0-9 ()-]+$/.test(phone)||phone.replace(/\D/g,"").length<7||phone.replace(/\D/g,"").length>15))return pfNote("Enter a valid phone number, for example +91 98765 43210.",true);
+  if(badPhone(phone))return pfNote(PHONE_MSG,true);
   const row={full_name:name,phone:phone||null,avatar:pfAvatar||null,ai_model:(document.querySelector('input[name="pfAi"]:checked')||{}).value||"groq"};
   const b=el("pfSave");b.disabled=true;pfNote("Saving…");
   try{
@@ -1905,12 +1942,21 @@ async function getToken(){
   function setMode(m){
     mode=m;const up=m==="up";
     $a("tabIn").classList.toggle("on",!up);$a("tabUp").classList.toggle("on",up);
-    $a("nameWrap").hidden=!up;$a("aForgot").parentElement.style.display=up?"none":"";
+    $a("nameWrap").hidden=!up;document.querySelectorAll("#auth .up-only").forEach(e=>e.hidden=!up);$a("aForgot").parentElement.style.display=up?"none":"";
     $a("aTitle").textContent=up?"Create your account":"Welcome back";
     $a("aSub").textContent=up?"Start automating your LinkedIn in a minute.":"Sign in to your LinkedIn Automation workspace.";
     $a("aSubmit").textContent=up?"Create account":"Sign in";
     $a("aPass").autocomplete=up?"new-password":"current-password";msg("");
   }
+  /* profile fields on Create account */
+  let upPic="";
+  const paintUpPic=()=>{const p=$a("aPic");p.style.backgroundImage=upPic?'url("'+upPic+'")':"";p.textContent=upPic?"":($a("aName").value.trim()||"?")[0].toUpperCase();$a("aPicRemove").hidden=!upPic;};
+  function resetUp(){upPic="";$a("aPhone").value="";$a("aName").value="";$a("aLlm").innerHTML=llmOptions("aAi","groq");paintUpPic();}
+  resetUp();
+  $a("aName").addEventListener("input",paintUpPic);
+  $a("aPick").onclick=()=>$a("aFile").click();
+  $a("aPicRemove").onclick=()=>{upPic="";paintUpPic();};
+  $a("aFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{upPic=await pfReadPic(f);msg("");paintUpPic();}catch(x){msg(x.message,"err");}};
   $a("tabIn").onclick=()=>setMode("in");$a("tabUp").onclick=()=>setMode("up");
   $a("aEye").onclick=()=>{const i=$a("aPass");i.type=i.type==="password"?"text":"password";};
 
@@ -1992,7 +2038,7 @@ async function getToken(){
     if(!window.AUTH_USER||window.AUTH_USER.id!==session.user.id)enterApp(fromSession(session));
   }
   function guestUser(){return {id:"guest",email:"",name:"Guest",guest:true};}
-  const fromSession=s=>(window.AUTH_TOKEN=s.access_token||window.AUTH_TOKEN||"",{id:s.user.id,email:s.user.email,name:s.user.user_metadata?.name||s.user.user_metadata?.full_name||s.user.email.split("@")[0],guest:false});
+  const fromSession=s=>(window.AUTH_TOKEN=s.access_token||window.AUTH_TOKEN||"",{id:s.user.id,email:s.user.email,name:s.user.user_metadata?.name||s.user.user_metadata?.full_name||s.user.email.split("@")[0],meta:s.user.user_metadata||{},guest:false});
 
   if(authReady()){
     sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
@@ -2025,13 +2071,19 @@ async function getToken(){
     const email=$a("aEmail").value.trim(),pw=$a("aPass").value,nm=$a("aName").value.trim();
     if(!email||!pw){if(window.Snd)Snd.error();return msg("Enter your email and password.","err");}
     if(mode==="up"&&pw.length<6){if(window.Snd)Snd.error();return msg("Password must be at least 6 characters.","err");}
+    const phone=$a("aPhone").value.trim();
+    if(mode==="up"&&!nm){if(window.Snd)Snd.error();return msg("Enter your name.","err");}
+    if(mode==="up"&&badPhone(phone)){if(window.Snd)Snd.error();return msg(PHONE_MSG,"err");}
     busy(true);msg("");
     try{
       if(mode==="in"){
         const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;
       }else{
-        const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{name:nm||email.split("@")[0]}}});
-        if(error)throw error;
+        const ai=(document.querySelector('input[name="aAi"]:checked')||{}).value||"groq";
+        keepSignupPic(email,upPic); // before signUp: a session can start at once
+        const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{name:nm.slice(0,80),phone,ai_model:ai}}});
+        if(error){keepSignupPic("","");throw error;}
+        resetUp();
         if(!data.session){setMode("in");msg("Account created. Check your email, click the confirm link, then sign in.","ok");}
       }
     }catch(err){if(window.Snd)Snd.error();msg(err.message||"Something went wrong. Try again.","err");}
