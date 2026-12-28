@@ -543,6 +543,8 @@ html[dir=rtl] .col-h small{margin-left:0;margin-right:16px}
 .pf-opt:has(input:checked){border-color:#3b82f6;box-shadow:0 0 0 3px #3b82f633}.pf-opt.off{opacity:.55;cursor:not-allowed}
 .avatar.pic{background-size:cover!important;background-position:center!important;color:transparent!important}
 #profileModal,#readerModal{z-index:510}
+/* profile creation right after login: a full page above the login screen */
+#profileModal.must{z-index:3100;background:#eef0f4;backdrop-filter:none;-webkit-backdrop-filter:none}body.dark #profileModal.must{background:#0b0d12}
 /* own AI key */
 .ai-key{margin:12px 0 0}.ai-key[hidden]{display:none}.ai-key label{margin-top:10px}
 .ai-key .k{-webkit-text-security:disc;font-family:monospace}
@@ -596,7 +598,7 @@ body.dark #aLlm .pf-opt{border-color:#232733}
     <div class="a-or"><span>or</span></div>
     <button class="a-ghost" id="aGuest" type="button">Continue as guest (demo)</button>
     <p class="a-note" id="aNote"></p>
-    <p class="a-note" style="opacity:.55;font-size:11px;margin-top:6px">Site version: 2026-12-28 D · own AI key only</p>
+    <p class="a-note" style="opacity:.55;font-size:11px;margin-top:6px">Site version: 2026-12-28 E · profile after login</p>
     <div id="liStep">
       <div class="a-logo">in</div>
       <h2>Connect your LinkedIn</h2>
@@ -767,7 +769,7 @@ body.dark #aLlm .pf-opt{border-color:#232733}
     <div class="field"><label for="pfName">Name</label><input id="pfName" maxlength="80" autocomplete="name"></div>
     <div class="field"><label for="pfEmail">Email address</label><input id="pfEmail" type="email" readonly></div>
     <div class="field"><label for="pfPhone">Phone number</label><input id="pfPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+91 98765 43210" dir="ltr"></div>
-    <div class="field"><label>AI for your captions</label><div class="pf-llm" id="pfLlm"></div></div>
+    <div class="field"><label>AI for your captions</label><div id="pfLlm"></div></div>
     <p class="small" id="pfMsg" role="status" style="min-height:18px;margin-bottom:10px"></p>
     <div class="row"><button class="btn btn-primary" type="submit" id="pfSave">Save profile</button>
       <button class="btn btn-secondary" type="button" id="pfLater">Not now</button></div>
@@ -1556,7 +1558,7 @@ window.I18=(function(){
     "✨ Generate Caption":"✨ إنشاء منشور","Read Article":"قراءة المقال",
     "Open original article":"فتح المقال الأصلي","Key points":"أهم النقاط","Opening the article…":"جارٍ فتح المقال…","AI summary. Open the original article for the full story.":"ملخص بالذكاء الاصطناعي. افتح المقال الأصلي لقراءة القصة كاملة.",
     "Sign in with your account to read articles here.":"سجّل الدخول بحسابك لقراءة المقالات هنا.","This article could not be loaded here right now. Try again in a minute, or open the original below.":"تعذّر تحميل المقال هنا الآن. حاول بعد دقيقة، أو افتح المقال الأصلي أدناه.",
-    "Your profile":"ملفك الشخصي","Edit profile":"تعديل الملف الشخصي","Your picture, phone number and AI choice for captions.":"صورتك ورقم هاتفك ونموذج الذكاء الاصطناعي للمنشورات.","Only you can see these details.":"أنت فقط من يرى هذه البيانات.",
+    "Your profile":"ملفك الشخصي","Create your profile":"أنشئ ملفك الشخصي","Save and continue":"حفظ ومتابعة","Log out":"تسجيل الخروج","Edit profile":"تعديل الملف الشخصي","Your picture, phone number and AI choice for captions.":"صورتك ورقم هاتفك ونموذج الذكاء الاصطناعي للمنشورات.","Only you can see these details.":"أنت فقط من يرى هذه البيانات.",
     "Choose picture":"اختيار صورة","Remove picture":"إزالة الصورة","Email address":"البريد الإلكتروني","Phone number":"رقم الهاتف","AI for your captions":"الذكاء الاصطناعي لمنشوراتك","Save profile":"حفظ الملف الشخصي","Not now":"ليس الآن","Add profile picture":"إضافة صورة شخصية","Sign in with your account to generate captions.":"سجّل الدخول بحسابك لإنشاء المنشورات.","Your own API key":"مفتاح API الخاص بك","Any other model":"أي نموذج آخر","OpenRouter key":"مفتاح OpenRouter","Paste your API key":"ألصق مفتاح API","Connect":"اتصال","Model":"النموذج","Get an API key":"الحصول على مفتاح API","Connected.":"متصل.","Connected. You can choose a model below.":"تم الاتصال. يمكنك اختيار النموذج أدناه.","Checking your key…":"جارٍ التحقق من المفتاح…","Paste your API key first.":"ألصق مفتاح API أولًا.","This API key was not accepted. Check that you copied the whole key.":"لم يُقبل مفتاح API. تأكد من نسخ المفتاح كاملًا.","Your key stays in this browser and is sent only to the AI company. They bill you for use.":"يبقى مفتاحك في هذا المتصفح ويُرسل فقط إلى شركة الذكاء الاصطناعي، وهي تحاسبك على الاستخدام.","Finish your profile to continue. Your phone number is required.":"أكمل ملفك الشخصي للمتابعة. رقم الهاتف مطلوب.","Enter your name.":"أدخل اسمك.","Enter a valid phone number, for example +91 98765 43210.":"أدخل رقم هاتف صحيحًا، مثل ‎+91 98765 43210.","Profile saved.":"تم حفظ الملف الشخصي.","No image":"لا توجد صورة",
     "No articles returned by n8n.":"لم تصل أي مقالات.","No tech news could be loaded right now. Press refresh in a moment.":"تعذّر تحميل أخبار التقنية الآن. اضغط تحديث بعد قليل.","Connect your LinkedIn":"اربط حسابك في لينكدإن","One last step. Your posts will go to your own LinkedIn profile.":"خطوة أخيرة. ستُنشر منشوراتك على ملفك الشخصي في لينكدإن.","Skip for now":"تخطَّ الآن","Google sign-in is not turned on yet. In Supabase open Authentication > Providers > Google and switch it on.":"تسجيل الدخول عبر Google غير مفعّل بعد. في Supabase افتح Authentication > Providers > Google وفعّله.","No news yet. Refresh the feed.":"لا توجد أخبار بعد. حدّث الخلاصة.",
     "Every post, moving from draft to published.":"كل المنشورات، من المسودة حتى النشر.",
@@ -1974,6 +1976,7 @@ function paintAvatar(){
   if(u&&!u.guest&&profile&&profile.full_name){const b=document.querySelector(".usercard b");if(b)b.textContent=profile.full_name;}
 }
 const okPic=v=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v||"")?v:"";
+const noProfileTable=e=>/user_profiles/.test(e&&e.message||"")&&/find|exist/.test(e.message);
 function loadProfile(){
   profile=null;paintAvatar();
   const u=window.AUTH_USER;
@@ -1989,17 +1992,20 @@ function loadProfile(){
       if(r.error){console.warn("Profile",r.error);return "error";}
       keepSignupPic("","");return "ok";
     }
-    if(error){console.warn("Profile",error);return "error";}
+    if(error){console.warn("Profile",error);return noProfileTable(error)?"new":"error";}
     if(!data)return "new";
     profile={...data,avatar:okPic(data.avatar)};paintAvatar();return "ok";
   })().catch(()=>"error");
   return profileReady;
 }
 /* Accounts without a profile (for example new Google sign-ins) must fill it in to continue */
-let pfMust=false;
+let pfMust=false,pfDone=null;
+/* Resolves true when the profile is there, so login can go on to the next step */
 async function profilePrompt(){
-  const u=window.AUTH_USER;if(!u||u.guest||!profileReady)return;
-  if(await profileReady==="new"&&window.AUTH_USER===u)openProfile(true);
+  const u=window.AUTH_USER;if(!u||u.guest||!profileReady)return true;
+  if(await profileReady!=="new")return true;
+  if(window.AUTH_USER!==u)return false;
+  return new Promise(r=>{pfDone=r;openProfile(true);});
 }
 function pfPaintPic(){const p=el("pfPic");p.style.backgroundImage=pfAvatar?'url("'+pfAvatar+'")':"";p.textContent=pfAvatar?"":(el("pfName").value||"?")[0].toUpperCase();el("pfRemove").hidden=!pfAvatar;}
 function pfNote(t,bad){const m=el("pfMsg");m.textContent=t;m.style.color=bad?"#ef4444":"";}
@@ -2009,6 +2015,7 @@ function openProfile(must){
   const u=window.AUTH_USER;
   if(!u||u.guest){toast("Sign in with an account first to create a profile.","error");return;}
   const p=profile||{};pfAvatar=p.avatar||(profile?"":signupPic(u.email));
+  el("profileModal").classList.toggle("must",pfMust);el("pfTitle").textContent=pfMust?"Create your profile":"Your profile";el("pfSave").textContent=pfMust?"Save and continue":"Save profile";
   el("pfNeed").hidden=!pfMust;el("pfClose").hidden=pfMust;el("pfLater").textContent=pfMust?"Log out":"Not now";
   el("pfName").value=p.full_name||u.name||"";el("pfEmail").value=u.email;el("pfPhone").value=p.phone||"";
   const ai=myAi();pfAi.set(ai.provider,readAi(u.email));
@@ -2030,7 +2037,7 @@ async function pfReadPic(file){
 el("pfOpen").onclick=openProfile;
 document.querySelector(".usercard").style.cursor="pointer";document.querySelector(".usercard").addEventListener("click",openProfile);
 el("pfClose").onclick=()=>closeModal("profileModal");
-el("pfLater").onclick=()=>{const out=pfMust;pfMust=false;closeModal("profileModal");if(out)el("logoutBtn").click();};
+el("pfLater").onclick=()=>{const out=pfMust;pfMust=false;closeModal("profileModal");if(out&&pfDone)pfDone(false);if(out)el("logoutBtn").click();};
 el("pfPick").onclick=()=>el("pfFile").click();
 el("pfRemove").onclick=()=>{pfAvatar="";pfPaintPic();};
 el("pfFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{pfAvatar=await pfReadPic(f);pfNote("");pfPaintPic();}catch(x){pfNote(x.message,true);}};
@@ -2046,12 +2053,17 @@ el("pfForm").onsubmit=async e=>{
     if(!saveAi(u.email,ai))return pfNote("This browser does not allow saving your API key.",true);
     if(profile)profile.ai_model=ai.provider;
     const row={full_name:name,phone,avatar:pfAvatar||null,ai_model:ai.provider};
+    const acc=await sb.auth.updateUser({data:{name,phone,ai_model:ai.provider}}); // kept with the account
+    if(acc.error)throw acc.error;
+    u.name=name;u.meta={...u.meta,name,phone,ai_model:ai.provider};
     const {error}=await sb.from("user_profiles").upsert({user_id:u.id,...row,updated_at:new Date().toISOString()});
-    if(error)throw error;
-    keepSignupPic("","");
+    if(error&&!noProfileTable(error))throw error;
+    if(error)keepSignupPic(u.email,pfAvatar);else keepSignupPic("",""); // no table yet: the picture waits in this browser
     if(window.AUTH_USER!==u)return;
-    pfMust=false;profile={...row,avatar:pfAvatar};paintAvatar();closeModal("profileModal");toast("Profile saved.","success");
-  }catch(x){pfNote(/user_profiles/.test(x.message||"")&&/find|exist/.test(x.message)?"Your AI is connected, but your other details could not be saved: profiles are not set up yet. Run profile-setup.sql in Supabase.":"Could not save: "+(x.message||x),true);}
+    const go=pfMust?pfDone:null;pfMust=false;profile={...row,avatar:pfAvatar};paintAvatar();closeModal("profileModal");
+    toast(error&&pfAvatar?"Profile saved. Your picture is saved in this browser only for now.":"Profile saved.","success");
+    if(go)go(true);
+  }catch(x){pfNote("Could not save: "+(x.message||x),true);}
   finally{b.disabled=false;}
 };
 
@@ -2106,10 +2118,11 @@ async function getToken(){
     $a("logoutBtn").title=u.guest?"Sign in":"Log out";
   }
   const safe=f=>{try{const r=f();if(r&&r.catch)r.catch(()=>{});}catch(e){console.warn(e);}};
-  function hideAuth(){box.classList.remove("checking");box.classList.add("hide");$a("aPass").value="";msg("");safe(profilePrompt);}
+  function hideAuth(){box.classList.remove("checking");box.classList.add("hide");$a("aPass").value="";msg("");}
   async function finishLogin(u){
     if(u.guest){hideAuth();return;}
-    await refreshLinkedIn();
+    const [ready]=await Promise.all([profilePrompt(),refreshLinkedIn()]);
+    if(!ready||window.AUTH_USER!==u)return;
     let skipped=false;try{skipped=localStorage.getItem("np_li_skip_"+u.id)==="1";}catch{}
     const fromLi=new URLSearchParams(location.search).get("linkedin");
     if(!window.liConnected&&!skipped&&!fromLi){
@@ -2130,7 +2143,7 @@ async function getToken(){
     if(window.Snd)Snd.success();
   }
   function leaveApp(){
-    window.AUTH_USER=null;profile=null;paintAvatar();closeModal("profileModal");readerCache.clear();posts=[];synced.clear();renderAll();setLI(null);setAdmin(false);
+    window.AUTH_USER=null;profile=null;paintAvatar();pfMust=false;closeModal("profileModal");readerCache.clear();posts=[];synced.clear();renderAll();setLI(null);setAdmin(false);
     try{sessionStorage.removeItem("np_logged");localStorage.removeItem("np_guest");}catch{}
     document.querySelector("#auth .auth-card").classList.remove("li-step","code-step");codeFor=null;
     box.classList.remove("hide","checking");setMode("in");$a("aPass").value="";
