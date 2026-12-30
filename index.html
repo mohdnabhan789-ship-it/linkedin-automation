@@ -545,6 +545,14 @@ html[dir=rtl] .col-h small{margin-left:0;margin-right:16px}
 #profileModal,#readerModal{z-index:510}
 /* profile creation right after login: a full page above the login screen */
 #profileModal.must{z-index:3100;background:#eef0f4;backdrop-filter:none;-webkit-backdrop-filter:none}body.dark #profileModal.must{background:#0b0d12}
+/* super admin */
+#askModal{z-index:3200}#askModal .modal{max-width:460px}#askText{line-height:1.7;margin-bottom:14px;white-space:pre-line}
+.sa-acts{display:flex;gap:6px;flex-wrap:wrap}.sa-acts button{padding:6px 10px;font-size:12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.sa-acts button.bad{color:#dc2626;border-color:#dc262655}.sa-acts button:disabled{opacity:.5}
+.sa-sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.sa-sw button{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;border-radius:12px;border:1px solid var(--border);background:transparent;color:inherit;cursor:pointer;font-size:14px;text-align:start}
+.sa-cap{max-width:340px;white-space:pre-line;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.super-only[hidden]{display:none}
 /* own AI key */
 .ai-key{margin:12px 0 0}.ai-key[hidden]{display:none}.ai-key label{margin-top:10px}
 .ai-key .k{-webkit-text-security:disc;font-family:monospace}
@@ -598,7 +606,7 @@ body.dark #aLlm .pf-opt{border-color:#232733}
     <div class="a-or"><span>or</span></div>
     <button class="a-ghost" id="aGuest" type="button">Continue as guest (demo)</button>
     <p class="a-note" id="aNote"></p>
-    <p class="a-note" style="opacity:.55;font-size:11px;margin-top:6px">Site version: 2026-12-28 E · profile after login</p>
+    <p class="a-note" style="opacity:.55;font-size:11px;margin-top:6px">Site version: 2026-12-30 · super admin</p>
     <div id="liStep">
       <div class="a-logo">in</div>
       <h2>Connect your LinkedIn</h2>
@@ -714,7 +722,10 @@ body.dark #aLlm .pf-opt{border-color:#232733}
   <section class="page" id="page-admin">
     <div class="sh"><div><h2>Admin overview</h2><p>See who signs in and what they do.</p></div><button class="btn btn-secondary" id="adminRefresh">Refresh</button></div>
     <div class="grid" id="adminStats"></div>
+    <div class="card panel super-only" hidden><div class="sh"><div><h2>n8n controls</h2><p>Switch a part of your n8n off or on for everyone.</p></div></div><div class="sa-sw" id="saSwitches"></div></div>
     <div class="card panel"><div class="sh"><h2>All users</h2></div><div class="tbl-wrap"><table class="tbl" id="adminUsers"></table></div></div>
+    <div class="card panel super-only" hidden><div class="sh"><div><h2>All posts</h2><p>Remove illegal posts from the website and LinkedIn.</p></div></div><div class="tbl-wrap"><table class="tbl" id="saPosts"></table></div></div>
+    <div class="card panel super-only" hidden><div class="sh"><h2>Super admin history</h2></div><div class="tbl-wrap"><table class="tbl" id="saHistory"></table></div></div>
     <div class="card panel"><div class="sh"><h2>Recent activity</h2></div><div class="tbl-wrap"><table class="tbl" id="adminActs"></table></div></div>
   </section>
   <section class="page" id="page-settings">
@@ -775,6 +786,12 @@ body.dark #aLlm .pf-opt{border-color:#232733}
       <button class="btn btn-secondary" type="button" id="pfLater">Not now</button></div>
   </form>
 </div></div>
+
+<div class="overlay" id="askModal" role="dialog" aria-modal="true" aria-labelledby="askTitle"><form class="modal" id="askForm">
+  <h2 id="askTitle" style="margin-bottom:10px"></h2><p id="askText"></p>
+  <div class="field" id="askField"><label for="askInput">Reason</label><input id="askInput" maxlength="300" autocomplete="off"></div>
+  <div class="row"><button class="btn btn-primary" type="submit" id="askOk">OK</button><button class="btn btn-secondary" type="button" id="askNo">Cancel</button></div>
+</form></div>
 
 <div class="overlay" id="captionModal"><div class="modal">
   <div class="sh"><div><h2>AI LinkedIn Caption</h2><p class="muted small" id="modalTitle"></p></div>
@@ -963,7 +980,7 @@ async function loadNews(retry){
   $("#newsGrid").innerHTML=sk;$("#dashboardNews").innerHTML=sk;
   btn.disabled=true;btn.textContent="Loading...";
   try{
-    const r=await fetch(API.getNews+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("News webhook returned HTTP "+r.status);
+    const r=await fetch(API.getNews+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||"News webhook returned HTTP "+r.status);
     const d=await r.json();
     news=Array.isArray(d)?d:(d.articles||d.data||d.items);
     if(!Array.isArray(news)){news=[];throw new Error("get-news did not return an array.");}
@@ -1007,7 +1024,7 @@ async function readArticle(i){
   $("#rdBody").innerHTML='<p>Opening the article…</p><div class="skel" style="height:120px"></div>';
   try{
     const r=await authPost(API.readArticle,{link,title:g(a,"title","headline","name"),lang});
-    if(!r.ok)throw new Error("HTTP "+r.status);
+    if(!r.ok)throw new Error(await errText(r));
     const d=await r.json();d.summary=Array.isArray(d.summary)?d.summary:[];d.points=Array.isArray(d.points)?d.points:[];
     if(d.ok)readerCache.set(key,d);
     if(readerFor===key)readerShow(d,a);
@@ -1284,6 +1301,7 @@ async function publish(p){
   try{
     const r=await authPost(target,{
         user_email:window.AUTH_USER.email,
+        post_id:p.id,
         type:p.type,
         title:p.title||"",
         caption:p.caption,
@@ -1291,7 +1309,7 @@ async function publish(p){
         image:p.image||null
     });
     if(r.status===409)throw new Error("Your LinkedIn connection expired. Reconnect it in Settings.");
-    if(!r.ok)throw new Error("HTTP "+r.status);
+    if(!r.ok)throw new Error(await errText(r));
     p.status="published";
     p.publishedAt=new Date().toISOString();
     delete p.scheduledAt;
@@ -1558,7 +1576,7 @@ window.I18=(function(){
     "✨ Generate Caption":"✨ إنشاء منشور","Read Article":"قراءة المقال",
     "Open original article":"فتح المقال الأصلي","Key points":"أهم النقاط","Opening the article…":"جارٍ فتح المقال…","AI summary. Open the original article for the full story.":"ملخص بالذكاء الاصطناعي. افتح المقال الأصلي لقراءة القصة كاملة.",
     "Sign in with your account to read articles here.":"سجّل الدخول بحسابك لقراءة المقالات هنا.","This article could not be loaded here right now. Try again in a minute, or open the original below.":"تعذّر تحميل المقال هنا الآن. حاول بعد دقيقة، أو افتح المقال الأصلي أدناه.",
-    "Your profile":"ملفك الشخصي","Create your profile":"أنشئ ملفك الشخصي","Save and continue":"حفظ ومتابعة","Log out":"تسجيل الخروج","Edit profile":"تعديل الملف الشخصي","Your picture, phone number and AI choice for captions.":"صورتك ورقم هاتفك ونموذج الذكاء الاصطناعي للمنشورات.","Only you can see these details.":"أنت فقط من يرى هذه البيانات.",
+    "Your profile":"ملفك الشخصي","Create your profile":"أنشئ ملفك الشخصي","Save and continue":"حفظ ومتابعة","Log out":"تسجيل الخروج","n8n controls":"التحكم في n8n","Switch a part of your n8n off or on for everyone.":"أوقف أو شغّل أجزاء من n8n للجميع.","All posts":"كل المنشورات","Remove illegal posts from the website and LinkedIn.":"احذف المنشورات المخالفة من الموقع ولينكدإن.","Super admin history":"سجل المدير الأعلى","Super admin":"المدير الأعلى","Mini admin":"مدير مساعد","Warnings":"التحذيرات","Actions":"الإجراءات","Warn":"تحذير","Ban":"حظر","Unban":"إلغاء الحظر","Banned":"محظور","Delete user":"حذف المستخدم","Remove post":"حذف المنشور","Make mini admin":"تعيين مدير مساعد","Remove mini admin":"إزالة المدير المساعد","Reason":"السبب","Cancel":"إلغاء","On":"يعمل","Off":"متوقف","News feed":"الأخبار","Article reading":"قراءة المقالات","Connecting LinkedIn":"ربط لينكدإن","Publishing to LinkedIn":"النشر على لينكدإن","This account was banned by the super admin.":"تم حظر هذا الحساب من قبل المدير الأعلى.","Edit profile":"تعديل الملف الشخصي","Your picture, phone number and AI choice for captions.":"صورتك ورقم هاتفك ونموذج الذكاء الاصطناعي للمنشورات.","Only you can see these details.":"أنت فقط من يرى هذه البيانات.",
     "Choose picture":"اختيار صورة","Remove picture":"إزالة الصورة","Email address":"البريد الإلكتروني","Phone number":"رقم الهاتف","AI for your captions":"الذكاء الاصطناعي لمنشوراتك","Save profile":"حفظ الملف الشخصي","Not now":"ليس الآن","Add profile picture":"إضافة صورة شخصية","Sign in with your account to generate captions.":"سجّل الدخول بحسابك لإنشاء المنشورات.","Your own API key":"مفتاح API الخاص بك","Any other model":"أي نموذج آخر","OpenRouter key":"مفتاح OpenRouter","Paste your API key":"ألصق مفتاح API","Connect":"اتصال","Model":"النموذج","Get an API key":"الحصول على مفتاح API","Connected.":"متصل.","Connected. You can choose a model below.":"تم الاتصال. يمكنك اختيار النموذج أدناه.","Checking your key…":"جارٍ التحقق من المفتاح…","Paste your API key first.":"ألصق مفتاح API أولًا.","This API key was not accepted. Check that you copied the whole key.":"لم يُقبل مفتاح API. تأكد من نسخ المفتاح كاملًا.","Your key stays in this browser and is sent only to the AI company. They bill you for use.":"يبقى مفتاحك في هذا المتصفح ويُرسل فقط إلى شركة الذكاء الاصطناعي، وهي تحاسبك على الاستخدام.","Finish your profile to continue. Your phone number is required.":"أكمل ملفك الشخصي للمتابعة. رقم الهاتف مطلوب.","Enter your name.":"أدخل اسمك.","Enter a valid phone number, for example +91 98765 43210.":"أدخل رقم هاتف صحيحًا، مثل ‎+91 98765 43210.","Profile saved.":"تم حفظ الملف الشخصي.","No image":"لا توجد صورة",
     "No articles returned by n8n.":"لم تصل أي مقالات.","No tech news could be loaded right now. Press refresh in a moment.":"تعذّر تحميل أخبار التقنية الآن. اضغط تحديث بعد قليل.","Connect your LinkedIn":"اربط حسابك في لينكدإن","One last step. Your posts will go to your own LinkedIn profile.":"خطوة أخيرة. ستُنشر منشوراتك على ملفك الشخصي في لينكدإن.","Skip for now":"تخطَّ الآن","Google sign-in is not turned on yet. In Supabase open Authentication > Providers > Google and switch it on.":"تسجيل الدخول عبر Google غير مفعّل بعد. في Supabase افتح Authentication > Providers > Google وفعّله.","No news yet. Refresh the feed.":"لا توجد أخبار بعد. حدّث الخلاصة.",
     "Every post, moving from draft to published.":"كل المنشورات، من المسودة حتى النشر.",
@@ -1738,6 +1756,7 @@ async function loadCloud(){
   const {data,error}=await sb.from("posts").select("id,data");
   if(!window.AUTH_USER||window.AUTH_USER.id!==uid)return;
   if(error){toast("Could not load saved posts: "+error.message+" (run the SQL in Supabase first)","error");return;}
+  posts=posts.filter(p=>!removedIds.has(p.id));
   const cloud=data.map(r=>r.data),have=new Set(cloud.map(p=>p.id));
   const localOnly=posts.filter(p=>!have.has(p.id));
   posts=[...localOnly,...cloud].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
@@ -1780,7 +1799,7 @@ async function connectLinkedIn(){
     if(!tok)throw new Error("Your login expired. Log out, sign in again, then press Connect LinkedIn.");
     const r=await authPost(LI_START,{});
     if(r.status===401)throw new Error("Your login expired. Log out, sign in again, then press Connect LinkedIn.");
-    if(!r.ok)throw new Error("HTTP "+r.status);
+    if(!r.ok)throw new Error(await errText(r));
     const d=await r.json();
     if(!d.url)throw new Error("n8n did not return a LinkedIn link");
     location.href=d.url;
@@ -1811,11 +1830,100 @@ function setAdmin(b){
   window.isAdminUser=!!b;
   ["navAdmin","pillAdmin"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=b?"":"none";});
 }
+/* What this person may do. The real rules are in Supabase (supabase-setup.sql) and n8n; this only shows or hides things. */
+window.isSuper=false;let removedIds=new Set();
 async function checkAdmin(){
-  if(!sb||!window.AUTH_USER||window.AUTH_USER.guest){setAdmin(false);return;}
-  const {data,error}=await sb.rpc("is_admin");
-  setAdmin(!error&&data===true);
+  const u=window.AUTH_USER;
+  if(!sb||!u||u.guest){window.isSuper=false;removedIds=new Set();setAdmin(false);return;}
+  const {data,error}=await sb.rpc("my_access");
+  if(window.AUTH_USER!==u)return;
+  if(error||!data){ // super admin setup has not been run yet
+    window.isSuper=false;const r=await sb.rpc("is_admin");if(window.AUTH_USER===u)setAdmin(!r.error&&r.data===true);return;
+  }
+  if(data.banned){
+    try{await sb.auth.signOut({scope:"local"});}catch{}
+    leaveAppNow("Your account was banned."+(data.reason?" Reason: "+data.reason:""));return;
+  }
+  window.isSuper=data.super===true;setAdmin(data.admin===true||window.isSuper);
+  removedIds=new Set(data.removed||[]);dropRemoved();
+  const k="np_strikes_"+u.id;let seen=0;try{seen=+localStorage.getItem(k)||0;}catch{}
+  if(data.strikes!==seen)try{localStorage.setItem(k,data.strikes);}catch{}
+  if(data.strikes>seen)askBox({title:"Warning "+data.strikes+" of 3",text:(data.reason||"")+"\n\nAfter 3 warnings your account is banned.",ok:"I understand"});
 }
+/* Posts the super admin removed also disappear from this browser */
+function dropRemoved(){
+  const n=posts.length;posts=posts.filter(p=>!removedIds.has(p.id));
+  if(posts.length===n)return;
+  removedIds.forEach(id=>synced.delete(id));
+  try{localStorage.setItem(KEY,JSON.stringify(posts));}catch{}
+  renderAll();toast("The super admin removed "+(n-posts.length)+" of your posts.","error");
+}
+setInterval(()=>{if(!document.hidden&&window.AUTH_USER&&!window.AUTH_USER.guest)checkAdmin().catch(()=>{});},2*60*1000);
+/* Small question box. Gives the typed reason (or "yes"), or null when cancelled */
+let askDone=null;
+function askBox({title,text,reason,ok,danger}){
+  if(askDone)askDone(null);
+  const $i=id=>document.getElementById(id);
+  $i("askTitle").textContent=title;$i("askText").textContent=text||"";$i("askField").hidden=!reason;$i("askInput").value="";
+  $i("askOk").textContent=ok||"OK";$i("askOk").style.background=danger?"#dc2626":"";$i("askNo").hidden=!reason&&!danger;
+  openModal("askModal");(reason?$i("askInput"):$i("askOk")).focus();
+  return new Promise(r=>{askDone=v=>{askDone=null;closeModal("askModal");r(v);};});
+}
+document.getElementById("askForm").onsubmit=e=>{e.preventDefault();const f=document.getElementById("askField"),v=document.getElementById("askInput").value.trim();if(!f.hidden&&!v){document.getElementById("askInput").focus();return;}if(askDone)askDone(f.hidden?"yes":v);};
+document.getElementById("askNo").onclick=()=>{if(askDone)askDone(null);};
+const errText=async r=>{try{return (await r.clone().json()).error||"HTTP "+r.status;}catch{return "HTTP "+r.status;}};
+
+/* ===== Super admin page ===== */
+const ADMIN_REMOVE="https://nabhan12345.app.n8n.cloud/webhook/admin-remove-post";
+const SWITCHES={news:"News feed",reader:"Article reading",linkedin:"Connecting LinkedIn",publishing:"Publishing to LinkedIn"};
+const ROLES={super_admin:"Super admin",admin:"Mini admin",user:"user"};
+let saUsers=[],saPosts=[];
+async function loadSuper(fd){
+  const [p,h,m]=await Promise.all([sb.rpc("super_posts"),sb.rpc("super_history"),sb.rpc("my_access")]);
+  const bad=p.error||h.error||m.error;if(bad){toast("Could not load super admin data: "+bad.message,"error");return;}
+  saPosts=p.data||[];const sw=m.data.switches||{},$i=id=>document.getElementById(id);
+  $i("saSwitches").innerHTML=Object.keys(SWITCHES).map(k=>{const on=sw[k]!==false;return `<button type="button" data-sa="switch" data-k="${k}" data-on="${on?1:0}" aria-pressed="${on}"><b>${SWITCHES[k]}</b><span class="pillx ${on?"ok":"no"}">${on?"On":"Off"}</span></button>`;}).join("");
+  $i("saPosts").innerHTML=saPosts.length?'<thead><tr><th>Time</th><th>User</th><th>Post</th><th>Status</th><th></th></tr></thead><tbody>'
+    +saPosts.map((x,i)=>`<tr><td>${esc(fd(x.happened_at))}</td><td>${esc(x.email||"")}</td><td><b>${esc(x.title||"")}</b><div class="sa-cap muted small">${esc(x.caption||"")}</div></td>
+      <td>${esc(x.status||"")}${x.on_linkedin?'<br><span class="pillx ok">LinkedIn</span>':""}</td><td class="sa-acts"><button type="button" class="bad" data-sa="post" data-i="${i}">Remove post</button></td></tr>`).join("")+'</tbody>'
+    :'<tbody><tr><td>No posts yet.</td></tr></tbody>';
+  $i("saHistory").innerHTML=(h.data||[]).length?'<thead><tr><th>Time</th><th>Action</th><th>User</th><th>Reason</th></tr></thead><tbody>'
+    +h.data.map(x=>`<tr><td>${esc(fd(x.created_at))}</td><td>${esc(x.action)}</td><td>${esc(x.target_email||"")}</td><td class="muted">${esc(x.reason||"")}</td></tr>`).join("")+'</tbody>'
+    :'<tbody><tr><td>Nothing yet.</td></tr></tbody>';
+}
+const saButtons=(x,i)=>x.role==="super_admin"?"":[
+  x.banned?["unban","Unban"]:["warn","Warn"],x.banned?null:["ban","Ban","bad"],
+  x.role==="admin"?["demote","Remove mini admin"]:x.banned?null:["promote","Make mini admin"],["delete","Delete user","bad"]
+].filter(Boolean).map(([a,t,c])=>`<button type="button" class="${c||""}" data-sa="${a}" data-i="${i}">${t}</button>`).join("");
+async function superAction(b){
+  const a=b.dataset.sa,call=async(fn,args)=>{const r=await sb.rpc(fn,args);if(r.error)throw new Error(r.error.message);return r.data;};
+  if(a==="switch"){
+    const on=b.dataset.on!=="1",n=SWITCHES[b.dataset.k];
+    if(!on&&!await askBox({title:"Switch off: "+n+"?",text:"This stops it for every user until you switch it on again.",ok:"Switch off",danger:true}))return;
+    await call("super_set_switch",{feature:b.dataset.k,turn_on:on});return n+(on?" is on.":" is off.");
+  }
+  if(a==="post"){
+    const x=saPosts[+b.dataset.i],why=await askBox({title:"Remove this post?",text:(x.title||"")+"\n"+(x.email||"")+(x.on_linkedin?"\n\nIt is removed from the website and from this user's LinkedIn.":"\n\nIt is removed from the website."),reason:true,ok:"Remove post",danger:true});
+    if(!why)return;let li="";
+    if(x.on_linkedin){try{const r=await authPost(ADMIN_REMOVE,{published_id:x.published_id});if(!r.ok)li=await errText(r);}catch(e){li=e.message;}}
+    await call("super_remove_post",{target:x.user_id,post:x.post_id||"",why});
+    if(li)throw new Error("Removed from the website, but it is still on LinkedIn: "+li);
+    return "Post removed.";
+  }
+  const x=saUsers[+b.dataset.i],who=x.email;
+  if(a==="warn"){const why=await askBox({title:"Warn this user?",text:who+"\nThis is warning "+(x.strikes+1)+" of 3."+(x.strikes>=2?" The user will be banned now.":""),reason:true,ok:"Send warning"});if(!why)return;const n=await call("super_warn",{target:x.id,why});return n>=3?"Third warning. The user is banned.":"Warning "+n+" of 3 sent.";}
+  if(a==="ban"){const why=await askBox({title:"Ban this user?",text:who+"\nThey are logged out and cannot sign in again.",reason:true,ok:"Ban user",danger:true});if(!why)return;await call("super_ban",{target:x.id,why});return "User banned.";}
+  if(a==="unban"){if(!await askBox({title:"Unban this user?",text:who+"\nThey can sign in again and start with 0 warnings.",ok:"Unban",danger:true}))return;await call("super_unban",{target:x.id});return "User unbanned.";}
+  if(a==="promote"||a==="demote"){const up=a==="promote";if(!await askBox({title:up?"Make mini admin?":"Remove mini admin?",text:who+(up?"\nThey can see all users and activity, but cannot change anything.":"\nThey become a normal user."),ok:up?"Make mini admin":"Remove mini admin",danger:true}))return;await call("super_set_admin",{target:x.id,make_admin:up});return up?"Mini admin added.":"Mini admin removed.";}
+  if(a==="delete"){const why=await askBox({title:"Delete this user forever?",text:who+"\nTheir account, profile and posts on this website are deleted. This cannot be undone.\n\nPosts already on LinkedIn stay there, so remove illegal posts first. A deleted user can sign up again. To keep someone out, use Ban.",reason:true,ok:"Delete forever",danger:true});if(!why)return;await call("super_delete_user",{target:x.id,why});return "User deleted.";}
+}
+document.getElementById("page-admin").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-sa]");if(!b||b.disabled||!window.isSuper)return;
+  b.disabled=true;let done;
+  try{done=await superAction(b);if(done)toast(done,"success");}
+  catch(x){done=true;toast(x.message||String(x),"error");}
+  b.disabled=false;if(done)loadAdmin();
+});
 function logAct(action,detail){
   if(!sb||!window.AUTH_USER||window.AUTH_USER.guest)return;
   sb.from("activity_log").insert({email:window.AUTH_USER.email,action,detail:String(detail||"").slice(0,300)}).then(()=>{},()=>{});
@@ -1828,10 +1936,11 @@ async function loadAdmin(){
   const U=document.getElementById("adminUsers"),A=document.getElementById("adminActs"),S=document.getElementById("adminStats");
   U.innerHTML='<tr><td>Loading…</td></tr>';
   const [u,a]=await Promise.all([
-    sb.rpc("admin_users"),
+    sb.rpc(window.isSuper?"super_users":"admin_users"),
     sb.from("activity_log").select("created_at,email,action,detail").order("created_at",{ascending:false}).limit(100)
   ]);
   if(u.error||a.error){U.innerHTML="";toast("Could not load admin data. Did you run the admin SQL?","error");return;}
+  const sup=window.isSuper;document.querySelectorAll(".super-only").forEach(e=>e.hidden=!sup);
   const users=u.data||[],acts=a.data||[],loc=window.I18?I18.loc():undefined,now=Date.now();
   const fd=d=>d?new Date(d).toLocaleString(loc,{dateStyle:"medium",timeStyle:"short"}):"Never";
   const AL={login:"Signed in",caption_requested:"Generated a caption",post_published:"Published a post",publish_attempt_failed:"Publish blocked or failed",linkedin_connected:"Connected LinkedIn",linkedin_disconnected:"Disconnected LinkedIn"};
@@ -1839,11 +1948,12 @@ async function loadAdmin(){
   S.innerHTML=stat("Users",users.length,0)+stat("LinkedIn connected",users.filter(x=>x.linkedin_connected).length,1)
     +stat("Posts published",users.reduce((n,x)=>n+(x.published||0),0),2)
     +stat("Active in last 24h",users.filter(x=>x.last_sign_in_at&&now-new Date(x.last_sign_in_at)<864e5).length,3);
-  U.innerHTML='<thead><tr><th>User</th><th>Method</th><th>Joined</th><th>Last login</th><th>LinkedIn</th><th>Posts</th><th>Role</th></tr></thead><tbody>'
-    +users.map(x=>`<tr><td><b>${esc(x.name||"")}</b><br><span class="muted small">${esc(x.email||"")}</span></td>
+  U.innerHTML='<thead><tr><th>User</th><th>Method</th><th>Joined</th><th>Last login</th><th>LinkedIn</th><th>Posts</th><th>Role</th>'+(sup?'<th>Warnings</th><th>Actions</th>':'')+'</tr></thead><tbody>'
+    +users.map((x,i)=>`<tr><td><b>${esc(x.name||"")}</b><br><span class="muted small">${esc(x.email||"")}${sup&&x.phone?"<br>"+esc(x.phone):""}</span></td>
       <td>${x.provider==="google"?"Google":"Email"}</td><td>${esc(fd(x.created_at))}</td><td>${esc(fd(x.last_sign_in_at))}</td>
       <td><span class="pillx ${x.linkedin_connected?"ok":"no"}">${x.linkedin_connected?"Connected":"Not connected"}</span></td>
-      <td>${x.published||0} / ${x.drafts||0}</td><td>${esc(x.role||"user")}</td></tr>`).join("")+'</tbody>';
+      <td>${x.published||0} / ${x.drafts||0}</td><td>${esc(ROLES[x.role]||x.role||"user")}</td>${sup?`<td>${x.banned?'<span class="pillx no">Banned</span>':(x.strikes||0)+" / 3"}${x.reason?`<div class="muted small">${esc(x.reason)}</div>`:""}</td><td><div class="sa-acts">${saButtons(x,i)}</div></td>`:""}</tr>`).join("")+'</tbody>';
+  if(sup){saUsers=users;loadSuper(fd);}
   A.innerHTML=acts.length?'<thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr></thead><tbody>'
     +acts.map(x=>`<tr><td>${esc(fd(x.created_at))}</td><td>${esc(x.email||"")}</td><td>${esc(AL[x.action]||x.action)}</td><td class="muted">${esc(x.detail||"")}</td></tr>`).join("")+'</tbody>'
     :'<tbody><tr><td>No activity yet.</td></tr></tbody>';
@@ -2084,7 +2194,8 @@ async function getToken(){
 (function(){
   const $a=id=>document.getElementById(id);
   const box=$a("auth");let mode="in";
-  const msg=(t,k)=>{const m=$a("aMsg");m.textContent=t||"";m.className="a-msg "+(k||"");};
+  const isBan=t=>/user is banned|user_banned/i.test(t||""),BANNED="This account was banned by the super admin.";
+  const msg=(t,k)=>{const m=$a("aMsg");m.textContent=isBan(t)?BANNED:t||"";m.className="a-msg "+(k||"");};
   const busy=b=>$a("aSubmit").classList.toggle("busy",b);
   function setMode(m){
     mode=m;const up=m==="up";
@@ -2143,11 +2254,13 @@ async function getToken(){
     if(window.Snd)Snd.success();
   }
   function leaveApp(){
-    window.AUTH_USER=null;profile=null;paintAvatar();pfMust=false;closeModal("profileModal");readerCache.clear();posts=[];synced.clear();renderAll();setLI(null);setAdmin(false);
+    window.AUTH_USER=null;profile=null;paintAvatar();pfMust=false;closeModal("profileModal");readerCache.clear();posts=[];synced.clear();renderAll();setLI(null);window.isSuper=false;removedIds=new Set();setAdmin(false);if(askDone)askDone(null);
     try{sessionStorage.removeItem("np_logged");localStorage.removeItem("np_guest");}catch{}
     document.querySelector("#auth .auth-card").classList.remove("li-step","code-step");codeFor=null;
     box.classList.remove("hide","checking");setMode("in");$a("aPass").value="";
   }
+
+  window.leaveAppNow=t=>{leaveApp();msg(t,"err");};
 
   /* ===== Security code after Google or email + password sign-in =====
      The login is held here until the 6-digit code emailed by Supabase is entered.
@@ -2163,7 +2276,7 @@ async function getToken(){
       return !m.some(x=>proved.includes(x));
     }catch{return true;} // if the login type can't be read, ask for the code anyway
   }
-  const codeMsg=(t,k)=>{const m=$a("codeMsg");m.textContent=t||"";m.className="a-msg "+(k||"");};
+  const codeMsg=(t,k)=>{const m=$a("codeMsg");m.textContent=isBan(t)?BANNED:t||"";m.className="a-msg "+(k||"");};
   async function sendCode(email,force){
     let last=0;try{last=+sessionStorage.getItem("np_code_"+email)||0;}catch{}
     if(!force&&Date.now()-last<60000)return true; // a code was sent less than a minute ago
@@ -2252,7 +2365,7 @@ async function getToken(){
       const r=await fetch(SUPABASE_URL+"/auth/v1/settings",{headers:{apikey:SUPABASE_ANON_KEY}});
       if(r.ok){const st=await r.json();if(st&&st.external&&st.external.google===false){if(window.Snd)Snd.error();return msg("Google sign-in is not turned on yet. In Supabase open Authentication > Providers > Google and switch it on.","err");}}
     }catch{}
-    const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+    const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:"select_account"}}});
     if(error){if(window.Snd)Snd.error();msg(/provider is not enabled|unsupported provider/i.test(error.message)?"Google sign-in is not turned on yet. In Supabase open Authentication > Providers > Google and switch it on.":error.message,"err");}
   };
   $a("aCode").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);};
@@ -2263,7 +2376,7 @@ async function getToken(){
     $a("codeSubmit").classList.add("busy");codeMsg("");
     const {error}=await sb.auth.verifyOtp({email:codeFor,token,type:"email"});
     $a("codeSubmit").classList.remove("busy");
-    if(error){if(window.Snd)Snd.error();codeMsg("That code is wrong or has expired. Try again or resend.","err");}
+    if(error){if(window.Snd)Snd.error();codeMsg(isBan(error.message)?error.message:"That code is wrong or has expired. Try again or resend.","err");}
     // on success Supabase fires SIGNED_IN with the verified session and gate() opens the app
   };
   $a("codeResend").onclick=async()=>{if(codeFor&&await sendCode(codeFor,true))codeMsg("A new code was sent. Check your email.","ok");};
